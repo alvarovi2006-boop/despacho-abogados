@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actas de reunión · Despacho de Abogados</title>
+  <style>
+    :root { --azul: #1a3c5e; --azul-claro: #2b5a86; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #eef1f5;
+      color: #222;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .tarjeta {
+      background: #fff;
+      max-width: 560px;
+      width: 100%;
+      border-radius: 14px;
+      box-shadow: 0 10px 40px rgba(26, 60, 94, 0.15);
+      padding: 40px;
+    }
+    h1 { color: var(--azul); font-size: 1.6rem; margin: 0 0 6px; }
+    .lema { color: #667; margin: 0 0 28px; font-size: 0.95rem; }
+    ol { color: #556; font-size: 0.9rem; line-height: 1.6; padding-left: 20px; }
+    label { font-weight: 600; display: block; margin: 22px 0 8px; }
+    .dropzone {
+      border: 2px dashed #b8c4d4;
+      border-radius: 10px;
+      padding: 26px;
+      text-align: center;
+      color: #789;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .dropzone:hover { border-color: var(--azul-claro); background: #f6f9fc; }
+    input[type="file"] { display: none; }
+    .nombre { margin-top: 12px; font-size: 0.9rem; color: var(--azul); font-weight: 600; }
+    button {
+      margin-top: 26px;
+      width: 100%;
+      background: var(--azul);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    button:hover { background: var(--azul-claro); }
+    .flash {
+      background: #fdecea;
+      border: 1px solid #f5c6cb;
+      color: #a12b2b;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .nota { font-size: 0.8rem; color: #889; margin-top: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="tarjeta">
+    <h1>Actas de reunión</h1>
+    <p class="lema">Convierte tus notas de reunión en un acta profesional en PDF.</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <ol>
+      <li>Sube un archivo de texto (<strong>.txt</strong>) con las notas de la reunión.</li>
+      <li>El texto se analiza con Claude.</li>
+      <li>Descarga el acta con resumen, acuerdos, próximos pasos y siguiente contacto.</li>
+    </ol>
+
+    <form action="{{ url_for('procesar') }}" method="post" enctype="multipart/form-data">
+      <label for="archivo">Archivo de la reunión</label>
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('archivo').click()">
+        <span id="placeholder">Haz clic para seleccionar un archivo .txt</span>
+        <div class="nombre" id="nombre"></div>
+      </div>
+      <input type="file" name="archivo" id="archivo" accept=".txt" required>
+      <button type="submit">Generar acta en PDF</button>
+    </form>
+
+    <p class="nota">Los archivos se procesan de forma temporal y se eliminan tras generar el PDF.</p>
+  </div>
+
+  <script>
+    const input = document.getElementById('archivo');
+    input.addEventListener('change', () => {
+      const nombre = document.getElementById('nombre');
+      const placeholder = document.getElementById('placeholder');
+      if (input.files.length) {
+        nombre.textContent = input.files[0].name;
+        placeholder.textContent = 'Archivo seleccionado:';
+      }
+    });
+  </script>
+</body>
+</html>
